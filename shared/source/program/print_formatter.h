@@ -39,8 +39,10 @@ enum class PrintfDataType : int {
     vectorIntType,
     vectorLongType,
     vectorFloatType,
-    vectorDoubleType
+    vectorDoubleType,
+    inlineStringType // %s of a string built at run time: length, then the bytes (IGC::SHADER_PRINTF_STRING_INLINE)
 };
+inline constexpr uint32_t printfInlineStringNull = 0xFFFFFFFF;
 static_assert(sizeof(PrintfDataType) == sizeof(int));
 
 class PrintFormatter {

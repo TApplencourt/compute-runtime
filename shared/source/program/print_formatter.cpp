@@ -172,6 +172,23 @@ size_t PrintFormatter::printStringToken(char *output, size_t size, const char *f
     PrintfDataType type = PrintfDataType::invalidType;
     read(&type);
 
+    if (type == PrintfDataType::inlineStringType) {
+        // The kernel copied the bytes into the buffer: length, then the bytes
+        // padded to a multiple of 4, no terminating zero.
+        uint32_t length = 0;
+        read(&length);
+        if (length == printfInlineStringNull) {
+            return simpleSprintf(output, size, formatString, "(null)");
+        }
+        if (length > printfOutputBufferSize - currentOffset) {
+            currentOffset = printfOutputBufferSize;
+            return 0;
+        }
+        std::string string(reinterpret_cast<const char *>(printfOutputBuffer + currentOffset), length);
+        currentOffset += static_cast<uint32_t>(alignUp(length, 4u));
+        return simpleSprintf(output, size, formatString, string.c_str());
+    }
+
     const char *string = nullptr;
     if (usesStringMap) {
         int index = 0;
